@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { confirmLeave, setDirtyCheck } from './useUnsavedChanges'
 import { useOptions } from './useOptions'
@@ -207,12 +207,23 @@ export function useResourceController({ service, Model, configuration: config, f
 
   onMounted(() => {
     loadOptions(config.optionKeys ?? [])
-    // Enlaces directos desde el Inicio: ?panel=create abre el formulario, ?status=Pendiente filtra la lista
+    // Enlaces directos desde el Inicio: ?panel=create abre el formulario, ?status=Pendiente filtra la lista, ?show=id abre el detalle
     const q = route?.query ?? {}
     if (q.status && 'status' in filters) filters.status = String(q.status)
     if (q.panel === 'create') goCreate()
+    if (q.show) goShow({ id: q.show })
     load()
     window.addEventListener('keydown', onKey)
+  })
+  // Enlace de una notificación (?show=id) estando ya en la pantalla: abre el detalle de ese registro
+  watch(() => route?.query?.show, async (id) => {
+    if (!id) return
+    // Si ya hay un detalle abierto se cierra primero para que cargue el nuevo
+    if (mode.value === 'show') {
+      mode.value = 'index'
+      await nextTick()
+    }
+    goShow({ id })
   })
   onBeforeUnmount(() => {
     clearTimeout(timer)

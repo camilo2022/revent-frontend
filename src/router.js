@@ -8,6 +8,7 @@ const resources = {
     users: ['User', 'Usuarios', 'users.all'], people: ['Person', 'Personas', 'people.all'], employees: ['Employee', 'Empleados', 'employees.all'],
     roles: ['Role', 'Roles', 'authorization.roles.all'],
     modules: ['Module', 'Módulos', 'navegation.modules.all'],
+    notification_types: ['NotificationType', 'Notificaciones', 'notification_types.all'],
   },
   Administration: {
     areas: ['Area', 'Áreas', 'organizational_structure.areas.all'], positions: ['Position', 'Cargos', 'organizational_structure.areas.positions.all'],
@@ -43,6 +44,8 @@ const integrationRoutes = Object.entries(integrationScreens)
 const children = [
   { path: '', name: 'dashboard', component: () => import('@/pages/Dashboard.vue'), meta: { title: 'Inicio' } },
   { path: 'profile', component: () => import('@/pages/Profile.vue'), meta: { title: 'Mi perfil' } },
+  // Notificaciones propias (la campana): cada quien ve las suyas, sin permiso especial
+  { path: 'notifications', component: () => import('@/pages/Notifications.vue'), meta: { title: 'Notificaciones' } },
   { path: 'siigo_authorization', component: () => import('@/pages/SiigoAuthorization.vue'), meta: { title: 'Autorización Siigo' } },
   ...integrationRoutes,
   ...Object.entries(resources).flatMap(([group, items]) =>

@@ -1,6 +1,7 @@
 <script setup>
 import { fileUrl } from '@/utils/format'
 import { getPath } from '@/utils/paths'
+import { notificationColorStyle, notificationIcon } from '@/utils/notificationAppearance'
 import Avatar from './Avatar.vue'
 import StatusBadge from './StatusBadge.vue'
 
@@ -22,5 +23,7 @@ const text = () => (props.col.value ? props.col.value(props.row) : getPath(props
     @error="$event.target.src !== fallbackIcon && ($event.target.src = fallbackIcon)"
   />
   <StatusBadge v-else-if="col.type === 'status'" :status="text()" />
+  <!-- Ícono y color de una alerta de notificación -->
+  <span v-else-if="col.type === 'notification'" class="notif-tile d-inline-flex" :style="notificationColorStyle(row.settings?.color)" :title="row.settings?.icon"><CIcon :icon="notificationIcon(row.settings?.icon)" /></span>
   <template v-else>{{ text() }}</template>
 </template>

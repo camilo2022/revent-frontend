@@ -20,25 +20,27 @@ const rowAllows = (action) => props.config.rowCan?.(action, props.row) ?? true
 </script>
 
 <template>
-  <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-    <CButton v-if="config.show" :disabled="!auth.can(perm('find'))" color="info" variant="outline" size="sm" :title="hint(auth.can(perm('find')), title('Ver'))" :aria-label="title('Ver')" @click="ctrl.goShow(row)"><CIcon :icon="cilSearch" /></CButton>
-    <CButton
+  <!-- Botones de acción de Kanri: cuadrados con fondo suave del color de cada acción -->
+  <div class="d-inline-flex gap-2 flex-wrap justify-content-center">
+    <button v-if="config.show" type="button" class="action-btn show-btn" :disabled="!auth.can(perm('find'))" :title="hint(auth.can(perm('find')), title('Ver'))" :aria-label="title('Ver')" @click="ctrl.goShow(row)"><CIcon :icon="cilSearch" /></button>
+    <button
       v-if="ctrl.service?.base"
+      type="button"
+      class="action-btn timeline-btn"
       :disabled="!auth.can('audits.find')"
-      color="secondary" variant="outline" size="sm"
       :title="hint(auth.can('audits.find'), 'Auditoría del registro')" aria-label="Auditoría del registro"
       @click="auditOpen = true"
-    ><CIcon :icon="cilHistory" /></CButton>
+    ><CIcon :icon="cilHistory" /></button>
     <AuditTimeline v-if="auditOpen" :base="ctrl.service.base" :id="row.id" :title="rowTitle()" @close="auditOpen = false" />
     <template v-if="row.deleted_at">
-      <CButton v-if="rowAllows('restore')" :disabled="!auth.can(perm('restore'))" color="success" variant="outline" size="sm" :title="hint(auth.can(perm('restore')), title('Restaurar'))" :aria-label="title('Restaurar')" @click="ctrl.restore(row)"><CIcon :icon="cilReload" /></CButton>
+      <button v-if="rowAllows('restore')" type="button" class="action-btn restore-btn" :disabled="!auth.can(perm('restore'))" :title="hint(auth.can(perm('restore')), title('Restaurar'))" :aria-label="title('Restaurar')" @click="ctrl.restore(row)"><CIcon :icon="cilReload" /></button>
     </template>
     <template v-else-if="!config.readonly">
       <template v-for="a in config.extraActions" :key="a.label">
-        <CButton :disabled="!auth.can(a.permission)" color="dark" variant="outline" size="sm" :title="hint(auth.can(a.permission), a.label)" :aria-label="a.label" @click="ctrl.goPanel(a.panel, row)"><CIcon :icon="a.sub ? cilList : (panelIcons[a.panel] ?? cilApplications)" /></CButton>
+        <button type="button" class="action-btn permisos-btn" :disabled="!auth.can(a.permission)" :title="hint(auth.can(a.permission), a.label)" :aria-label="a.label" @click="ctrl.goPanel(a.panel, row)"><CIcon :icon="a.sub ? cilList : (panelIcons[a.panel] ?? cilApplications)" /></button>
       </template>
-      <CButton v-if="rowAllows('update')" :disabled="!auth.can(perm('update'))" color="primary" variant="outline" size="sm" :title="hint(auth.can(perm('update')), title('Editar'))" :aria-label="title('Editar')" @click="ctrl.goEdit(row)"><CIcon :icon="cilPencil" /></CButton>
-      <CButton v-if="!config.noDelete && rowAllows('delete')" :disabled="!auth.can(perm('delete'))" color="danger" variant="outline" size="sm" :title="hint(auth.can(perm('delete')), title('Eliminar'))" :aria-label="title('Eliminar')" @click="ctrl.remove(row)"><CIcon :icon="cilTrash" /></CButton>
+      <button v-if="rowAllows('update')" type="button" class="action-btn edit-btn" :disabled="!auth.can(perm('update'))" :title="hint(auth.can(perm('update')), title('Editar'))" :aria-label="title('Editar')" @click="ctrl.goEdit(row)"><CIcon :icon="cilPencil" /></button>
+      <button v-if="!config.noDelete && rowAllows('delete')" type="button" class="action-btn delete-btn" :disabled="!auth.can(perm('delete'))" :title="hint(auth.can(perm('delete')), title('Eliminar'))" :aria-label="title('Eliminar')" @click="ctrl.remove(row)"><CIcon :icon="cilTrash" /></button>
     </template>
   </div>
 </template>

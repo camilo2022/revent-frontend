@@ -85,7 +85,7 @@ const run = async (list, checked) => {
   <CCard class="fade-in">
     <CCardHeader class="d-flex justify-content-between align-items-center">
       <strong>{{ k.title }}: {{ k.name(record) }}</strong>
-      <CButton color="secondary" variant="outline" size="sm" @click="$emit('back')"><CIcon :icon="cilArrowLeft" /> Volver</CButton>
+      <CButton class="btn-primary-revolve" size="sm" @click="$emit('back')"><CIcon :icon="cilArrowLeft" /> Volver</CButton>
     </CCardHeader>
     <CCardBody>
       <Skeleton v-if="loading" variant="form" />

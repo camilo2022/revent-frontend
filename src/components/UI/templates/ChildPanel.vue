@@ -23,8 +23,8 @@ const ctrl = useResourceController({ service: props.service, Model: props.model,
 <template>
   <div>
     <div class="d-flex align-items-center gap-3 mb-3">
-      <CButton color="secondary" variant="outline" size="sm" @click="$emit('back')"><CIcon :icon="cilArrowLeft" /> {{ parentTitle }}</CButton>
-      <h5 class="mb-0">{{ parentLabel }}: {{ parentName(parent) }}</h5>
+      <CButton class="btn-primary-revolve" size="sm" @click="$emit('back')"><CIcon :icon="cilArrowLeft" /> {{ parentTitle }}</CButton>
+      <h5 class="mb-0 font-montserrat fw-bold">{{ parentLabel }}: {{ parentName(parent) }}</h5>
     </div>
     <ResourceScreen :ctrl="ctrl" :config="config" />
   </div>

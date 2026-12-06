@@ -23,8 +23,8 @@ const cols = (f) => (['textarea', 'location'].includes(f.type) ? 12 : 6)
     </CRow>
     <RequiredNote />
     <div class="d-flex justify-content-end gap-2 mt-3">
-      <Button color="secondary" variant="outline" type="button" @click="ctrl.goIndex()">Cancelar</Button>
-      <Button type="submit" :loading="ctrl.saving">Guardar</Button>
+      <Button :color="null" class="btn-primary-revolve" type="button" @click="ctrl.goIndex()">Cancelar</Button>
+      <Button :color="null" class="btn-primary-add" type="submit" :loading="ctrl.saving">Guardar</Button>
     </div>
     <span class="visually-hidden">{{ heading }}</span>
   </form>

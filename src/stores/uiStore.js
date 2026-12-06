@@ -9,6 +9,7 @@ export const useUiStore = defineStore(
     const sidebarUnfoldable = ref(false)
     const theme = ref('light')
     const listMode = ref('table')
+    const notificationSound = ref(true) // sonido de la campana al llegar una notificación
 
     const applyTheme = () => document.documentElement.setAttribute('data-coreui-theme', theme.value)
     const setTheme = (value) => {
@@ -17,7 +18,7 @@ export const useUiStore = defineStore(
     }
     const toggleTheme = () => setTheme(theme.value === 'dark' ? 'light' : 'dark')
 
-    return { sidebarVisible, sidebarUnfoldable, theme, listMode, applyTheme, setTheme, toggleTheme }
+    return { sidebarVisible, sidebarUnfoldable, theme, listMode, notificationSound, applyTheme, setTheme, toggleTheme }
   },
-  { persist: { pick: ['theme', 'listMode', 'sidebarUnfoldable'] } },
+  { persist: { pick: ['theme', 'listMode', 'sidebarUnfoldable', 'notificationSound'] } },
 )

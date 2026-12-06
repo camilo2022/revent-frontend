@@ -10,9 +10,10 @@ import AppFooter from './AppFooter.vue'
     <div class="wrapper d-flex flex-column min-vh-100">
       <AppHeader />
       <div class="body flex-grow-1">
-        <CContainer lg class="px-4 pb-4">
+        <!-- Contenido a todo el ancho con los márgenes de Kanri (AppContent) -->
+        <div class="px-2 px-sm-3 px-lg-5 mb-4">
           <RouterView />
-        </CContainer>
+        </div>
       </div>
       <AppFooter />
     </div>

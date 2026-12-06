@@ -1,11 +1,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { cilBell, cilContrast, cilMenu, cilMoon, cilSun, cilAccountLogout, cilLockLocked, cilUser } from '@coreui/icons'
+import { cilContrast, cilMenu, cilMoon, cilSun, cilAccountLogout, cilLockLocked, cilUser } from '@coreui/icons'
 import { useAuthStore } from '@/stores/authStore'
 import { useIntegrationStore } from '@/stores/integrationStore'
 import { useUiStore } from '@/stores/uiStore'
 import AppBreadcrumb from './AppBreadcrumb.vue'
+import NotificationBell from './NotificationBell.vue'
 
 const auth = useAuthStore()
 const ui = useUiStore()
@@ -41,11 +42,11 @@ const logout = async () => {
 <template>
   <CHeader position="sticky" class="mb-4 p-0">
     <CContainer class="border-bottom px-2 px-sm-3 px-lg-4 flex-nowrap" fluid>
-      <CHeaderToggler class="ps-1" @click="ui.sidebarVisible = !ui.sidebarVisible">
+      <CHeaderToggler class="header-toggler" aria-label="Mostrar u ocultar el menú lateral" title="Mostrar u ocultar el menú lateral" @click="ui.sidebarVisible = !ui.sidebarVisible">
         <CIcon :icon="cilMenu" size="lg" />
       </CHeaderToggler>
       <CHeaderNav class="ms-auto">
-        <CNavItem><CNavLink href="#" @click.prevent><CIcon :icon="cilBell" size="lg" /></CNavLink></CNavItem>
+        <NotificationBell />
       </CHeaderNav>
       <CHeaderNav>
         <li class="nav-item py-1"><div class="vr h-100 mx-1 mx-sm-2 text-body text-opacity-75"></div></li>

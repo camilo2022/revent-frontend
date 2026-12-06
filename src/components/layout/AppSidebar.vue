@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   cilSpeedometer, cilColorPalette, cilResizeBoth, cilTag, cilLayers, cilBasket, cilDescription, cilIndustry, cilCircle, cilSettings,
   cilBuilding, cilApplications, cilPeople, cilUser, cilLockLocked, cilShieldAlt, cilList, cilHistory, cilStorage, cilBriefcase,
-  cilMedicalCross, cilHome, cilFile, cilLocationPin, cilSitemap, cilCart, cilOptions, cilChartPie, cilSync, cilNotes, cilListRich,
+  cilMedicalCross, cilHome, cilFile, cilLocationPin, cilSitemap, cilCart, cilOptions, cilChartPie, cilSync, cilNotes, cilListRich, cilBell,
 } from '@coreui/icons'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -24,7 +24,7 @@ const icons = {
   '/genders': cilPeople, '/blood_types': cilMedicalCross, '/risk_managers': cilShieldAlt, '/health_entities': cilMedicalCross,
   '/compensation_funds': cilHome, '/pension_funds': cilStorage, '/file_types': cilFile, '/person_types': cilList, '/document_types': cilList,
   '/reports': cilChartPie, '/locations': cilLocationPin, '/users': cilUser, '/roles': cilShieldAlt, '/permissions': cilLockLocked, '/modules': cilApplications,
-  '/requisitions': cilNotes, '/request_types': cilListRich,
+  '/requisitions': cilNotes, '/request_types': cilListRich, '/notification_types': cilBell,
   // Integraciones: el icono sale de config/integrationScreens.js
   ...Object.fromEntries(Object.entries(integrationScreens).filter(([, screen]) => screen[3]).map(([slug, screen]) => [`/integration/${slug}`, screen[3]])),
 }
@@ -63,6 +63,7 @@ const fallback = [
   { name: 'Configuración', items: [
     item('Usuarios', '/users', 'users.all'), item('Roles', '/roles', 'authorization.roles.all'),
     item('Módulos', '/modules', 'navegation.modules.all'),
+    item('Notificaciones', '/notification_types', 'notification_types.all'),
   ] },
 ]
 
@@ -89,7 +90,7 @@ const groups = computed(() => {
 
 <template>
   <CSidebar
-    class="border-end"
+    class="border-end font-inter"
     colorScheme="dark"
     position="fixed"
     :unfoldable="ui.sidebarUnfoldable"
