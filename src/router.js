@@ -24,6 +24,7 @@ const resources = {
     colors: ['Color', 'Colores', 'colors.all'], sizes: ['Size', 'Tallas', 'sizes.all'], trademarks: ['Trademark', 'Marcas', 'trademarks.all'],
     categories: ['Category', 'Categorías', 'categorization.categories.all'],
     suppliers: ['Supplier', 'Proveedores', 'suppliers.all'], stores: ['Store', 'Tiendas', 'stores.all'],
+    sales_compliance: ['SalesCompliance', 'Cumplimiento de ventas', 'sales_compliance.all'],
     reports: ['Report', 'Reportes', 'reports.all'],
   },
   Requisition: {

@@ -21,6 +21,7 @@ const warehouseValue = (id) => (id ? `Bodega ${id}` : '-')
 // Campos, columnas y filtros del recurso (lo leen el controlador y las plantillas)
 export const configuration = {
   title: 'Tiendas', singular: 'tienda', permission: 'stores', listKey: 'stores', withTrashed: true, formMode: 'page',
+  extraActions: [{ label: 'Presupuesto de ventas', permission: 'stores.budgets.all', panel: 'budgets' }],
   noSearch: true, // la búsqueda de tiendas falla hoy en la API
   columns: [
     { key: 'code', label: 'Código', sortable: true }, { key: 'name', label: 'Nombre', sortable: true },
