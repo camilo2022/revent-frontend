@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import AccountPayableService from '@/services/integration/AccountPayableService'
 import { useAlertStore } from '@/stores/alertStore'
 import { useAuthStore } from '@/stores/authStore'
 import { errorMessage } from '@/utils/format'
 import ProviderDetail from './ProviderDetail.vue'
 import ProvidersTab from './ProvidersTab.vue'
+import { savedAt, savedAtLabel, trackCopy } from './siigoCopy'
 import WeeklyPaymentsTab from './WeeklyPaymentsTab.vue'
 
 // Cuentas por pagar (Siigo): proveedores con saldo, detalle por proveedor (documentos, pagos, recibo de pago,
@@ -27,7 +28,9 @@ const canWeekly = computed(() => auth.can('integration.accounts_payable.payments
 const loadSettings = async () => {
   if (!auth.can('integration.accounts_payable.settings')) return
   try {
-    settings.value = (await AccountPayableService.settings()).data.settings
+    const { data } = await AccountPayableService.settings()
+    settings.value = data.settings
+    trackCopy(data)
   } catch (e) {
     alerts.error(errorMessage(e))
   }
@@ -42,6 +45,7 @@ const loadProviders = async ({ silent = false, sync = false } = {}) => {
   try {
     const res = sync ? await AccountPayableService.providersSync() : await AccountPayableService.providers()
     providers.value = res.data?.providers ?? []
+    trackCopy(res.data)
     if (current.value) current.value = providers.value.find((p) => String(p.AccountID) === String(current.value.AccountID)) ?? current.value
   } catch (e) {
     if (!silent) error.value = errorMessage(e)
@@ -50,6 +54,38 @@ const loadProviders = async ({ silent = false, sync = false } = {}) => {
     syncing.value = false
   }
 }
+
+// Siigo caído: cada minuto (o con el botón) se revisa si ya volvió; al volver se consulta de nuevo lo que está en pantalla
+const retrying = ref(false)
+const reload = ref(0)
+let timer = null
+
+const retry = async () => {
+  clearTimeout(timer)
+  retrying.value = true
+  try {
+    const { data } = canProviders.value ? await AccountPayableService.providers() : await AccountPayableService.settings()
+    if (data.saved_at) return
+    savedAt.value = null
+    if (data.providers) providers.value = data.providers
+    if (current.value) current.value = providers.value.find((p) => String(p.AccountID) === String(current.value.AccountID)) ?? current.value
+    reload.value++
+  } catch {
+    // sigue sin responder: queda la copia en pantalla
+  } finally {
+    retrying.value = false
+    schedule()
+  }
+}
+const schedule = () => {
+  clearTimeout(timer)
+  if (savedAt.value) timer = setTimeout(retry, 60000)
+}
+watch(savedAt, schedule)
+onUnmounted(() => {
+  clearTimeout(timer)
+  savedAt.value = null
+})
 
 onMounted(() => {
   loadSettings()
@@ -61,7 +97,14 @@ onMounted(() => {
   <CCard class="fade-in">
     <CCardHeader><strong>Cuentas por pagar</strong></CCardHeader>
     <CCardBody>
-      <ProviderDetail v-if="current" :key="current.AccountID" :provider="current" :settings="settings" @back="current = null" @changed="loadProviders({ silent: true })" />
+      <CAlert v-if="savedAt" color="danger" class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <strong>Siigo no responde.</strong> Estás viendo la información guardada el <strong>{{ savedAtLabel }}</strong> y no se pueden crear pagos, anticipos ni cruces hasta que Siigo vuelva.
+        </div>
+        <CButton color="danger" variant="outline" size="sm" :disabled="retrying" @click="retry"><CSpinner v-if="retrying" size="sm" class="me-1" />Reintentar</CButton>
+      </CAlert>
+
+      <ProviderDetail v-if="current" :key="`${current.AccountID}-${reload}`" :provider="current" :settings="settings" @back="current = null" @changed="loadProviders({ silent: true })" />
 
       <template v-else>
         <p class="text-body-secondary">Selecciona un proveedor para gestionar sus documentos y pagos, o consulta los pagos realizados por semana.</p>
@@ -81,7 +124,7 @@ onMounted(() => {
             @sync="loadProviders({ sync: true })"
             @retry="loadProviders()"
           />
-          <WeeklyPaymentsTab v-else-if="canWeekly" />
+          <WeeklyPaymentsTab v-else-if="canWeekly" :reload="reload" />
         </template>
       </template>
     </CCardBody>

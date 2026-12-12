@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import AccountPayableService from '@/services/integration/AccountPayableService'
 import { errorMessage } from '@/utils/format'
 import Skeleton from '@/components/UI/templates/Skeleton.vue'
+import { savedAt } from './siigoCopy'
 
 // Detalle (HTML de Siigo) de un recibo de pago. Se muestra en un iframe aislado (sandbox sin scripts).
 const props = defineProps({ visible: Boolean, payment: Object })
@@ -25,7 +26,7 @@ watch(
       const res = await AccountPayableService.paymentHtml(props.payment.ACEntryID)
       if (mine === token) html.value = res.data?.html ?? ''
     } catch (e) {
-      if (mine === token) error.value = errorMessage(e)
+      if (mine === token) error.value = savedAt.value ? 'Siigo no responde y el detalle de los recibos no está en la copia guardada.' : errorMessage(e)
     } finally {
       if (mine === token) loading.value = false
     }

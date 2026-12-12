@@ -7,6 +7,7 @@ import EmptyState from '@/components/UI/templates/EmptyState.vue'
 import Pagination from '@/components/UI/templates/Pagination.vue'
 import Skeleton from '@/components/UI/templates/Skeleton.vue'
 import { cop, normalizeText, providerExpired } from './helpers'
+import { savedAt } from './siigoCopy'
 
 // Proveedores con saldo por pagar: búsqueda, filtro por tipo y paginación en pantalla
 const props = defineProps({ providers: { type: Array, default: () => [] }, loading: Boolean, error: String, syncing: Boolean })
@@ -58,7 +59,7 @@ watch(pages, (value) => page.value > value && (page.value = value))
         v-if="auth.can('integration.accounts_payable.providers_sync')"
         color="secondary"
         variant="outline"
-        :disabled="syncing || loading"
+        :disabled="syncing || loading || !!savedAt"
         title="Vuelve a leer en Siigo el tipo y el nombre comercial de cada proveedor (más lento)"
         @click="emit('sync')"
       >

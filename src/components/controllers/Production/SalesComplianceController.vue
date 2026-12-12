@@ -26,11 +26,13 @@ function readStores() {
   }
 }
 
-const schedule = () => {
+// Se actualiza en minutos exactos (4:00, 4:05…). Los segundos que faltan los da el servidor; si falló, se calculan aquí.
+const schedule = (seconds = null) => {
   clearInterval(ticker)
   nextIn.value = null
   if (date.value !== today.value) return
-  const at = Date.now() + (data.value?.refresh_minutes ?? 5) * 60000
+  const every = (data.value?.refresh_minutes ?? 5) * 60
+  const at = Date.now() + (seconds ?? every - ((Date.now() / 1000) % every) + 1) * 1000
   const tick = () => {
     nextIn.value = Math.max(0, Math.round((at - Date.now()) / 1000))
     if (!nextIn.value) load(true)
@@ -54,16 +56,18 @@ const load = async (silent = false) => {
   const id = ++request
   if (!silent) loading.value = true
   error.value = ''
+  let seconds = null
   try {
     const res = await SalesComplianceService.all({ date: date.value, stores: stores.value })
     if (id !== request) return
     data.value = res.data.compliance
+    seconds = data.value.next_in
   } catch (e) {
     if (id !== request) return
     error.value = e?.errors?.date?.[0] ?? errorMessage(e)
   }
   loading.value = false
-  schedule()
+  schedule(seconds)
 }
 
 const move = (days) => {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { cilChevronBottom, cilChevronRight, cilFile, cilSearch, cilX } from '@coreui/icons'
 import AccountPayableService from '@/services/integration/AccountPayableService'
 import { useAlertStore } from '@/stores/alertStore'
@@ -8,8 +8,10 @@ import EmptyState from '@/components/UI/templates/EmptyState.vue'
 import Skeleton from '@/components/UI/templates/Skeleton.vue'
 import PaymentDetailModal from './PaymentDetailModal.vue'
 import { cop, day, firstError } from './helpers'
+import { trackCopy } from './siigoCopy'
 
 // Pagos de todos los proveedores agrupados por semana (lunes a domingo) y, dentro de cada semana, por proveedor
+const props = defineProps({ reload: { type: Number, default: 0 } })
 const auth = useAuthStore()
 const alerts = useAlertStore()
 
@@ -21,6 +23,7 @@ const error = ref('')
 const detail = ref(null)
 const open = ref(new Set()) // claves "w" y "w-p" desplegadas
 let token = 0
+let fromCopy = false // lo que está en pantalla salió de la copia guardada
 
 const weeks = computed(() => data.value?.weeks ?? [])
 const totalPayments = computed(() => weeks.value.reduce((sum, w) => sum + (Number(w.cantidad) || 0), 0))
@@ -47,13 +50,19 @@ const search = async () => {
   open.value = new Set()
   try {
     const res = await AccountPayableService.paymentsWeekly(from.value ? { date_from: from.value, date_to: to.value } : {})
-    if (mine === token) data.value = res.data?.weekly ?? null
+    if (mine !== token) return
+    trackCopy(res.data)
+    fromCopy = !!res.data?.saved_at
+    data.value = res.data?.weekly ?? null
   } catch (e) {
     if (mine === token) error.value = firstError(e)
   } finally {
     if (mine === token) loading.value = false
   }
 }
+
+// Siigo volvió: lo que salió de la copia se consulta de nuevo
+watch(() => props.reload, () => fromCopy && data.value && search())
 
 const clear = () => {
   token++ // invalida una consulta en curso

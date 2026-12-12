@@ -17,6 +17,7 @@ import {
   CLASSIFICATIONS, classKeys, computeMeta, conciliationPlan, cop, datePart, day, errorTitle, estado, hasError, isReceipt, isSelectable,
   normalizeText, providerExpired, quantity, rowClass, searchText, summarize,
 } from './helpers'
+import { savedAt, trackCopy } from './siigoCopy'
 
 // Detalle de un proveedor: resumen, documentos por pagar (con filtros y selección) y pagos por mes.
 // Desde aquí se crean el recibo de pago, el anticipo y el cruce contable (cada uno con su permiso).
@@ -34,6 +35,7 @@ const canHtml = computed(() => auth.can('integration.accounts_payable.payment_ht
 
 const tab = ref('documents')
 const allData = ref(false)
+const full = ref(false) // los documentos en pantalla traen la información completa (la copia guardada no la tiene)
 const docs = ref([])
 const loading = ref(false)
 const failed = ref('')
@@ -49,7 +51,7 @@ const filters = reactive({ search: '', type: '', color: '', dateField: 'DueDate'
 const filtersOpen = ref(false)
 
 const meta = computed(() => computeMeta(docs.value))
-const index = computed(() => docs.value.map((doc, i) => searchText(doc, meta.value[i], allData.value)))
+const index = computed(() => docs.value.map((doc, i) => searchText(doc, meta.value[i], full.value)))
 const selectable = (i) => isSelectable(docs.value[i]) && !hasError(meta.value[i])
 
 const visible = computed(() => {
@@ -130,6 +132,8 @@ const loadDocuments = async () => {
       all_data: allData.value ? 1 : 0,
     })
     if (mine !== docsToken) return
+    trackCopy(res.data)
+    full.value = allData.value && !res.data?.saved_at
     docs.value = res.data?.documents ?? []
     summary.value = summarize(docs.value) // el resumen sale de los documentos ya cargados
   } catch (error) {
@@ -146,7 +150,9 @@ const loadPayments = async () => {
   paymentsFailed.value = ''
   try {
     const res = await AccountPayableService.payments(props.provider.AccountID)
-    if (mine === paymentsToken) payments.value = res.data?.payments ?? []
+    if (mine !== paymentsToken) return
+    trackCopy(res.data)
+    payments.value = res.data?.payments ?? []
   } catch (error) {
     if (mine === paymentsToken) {
       payments.value = null // permite reintentar al volver a la pestaña
@@ -195,7 +201,7 @@ const refresh = () => {
       </div>
     </div>
 
-    <CFormSwitch v-model="allData" id="ap-all-data" class="mb-3" :disabled="loading || !canDocuments" label="Cargar información completa (orden de compra, bodegas, observaciones) — consulta más lenta" />
+    <CFormSwitch v-model="allData" id="ap-all-data" class="mb-3" :disabled="loading || !canDocuments || !!savedAt" label="Cargar información completa (orden de compra, bodegas, observaciones) — consulta más lenta" />
 
     <!-- Leyenda de clasificación -->
     <div class="d-flex flex-wrap gap-3 mb-3 small">
@@ -219,7 +225,7 @@ const refresh = () => {
     </CAlert>
 
     <div v-if="canAdvance" class="mb-3">
-      <CButton color="primary" variant="outline" @click="advanceOpen = true"><CIcon :icon="cilMoney" class="me-1" />Realizar anticipo</CButton>
+      <CButton color="primary" variant="outline" :disabled="!!savedAt" @click="advanceOpen = true"><CIcon :icon="cilMoney" class="me-1" />Realizar anticipo</CButton>
     </div>
 
     <CCard>
@@ -260,7 +266,7 @@ const refresh = () => {
                     <th>Documento</th>
                     <th>Fecha</th>
                     <th>Factura</th>
-                    <template v-if="allData">
+                    <template v-if="full">
                       <th>Orden</th>
                       <th>Observaciones</th>
                       <th>Bodegas</th>
@@ -289,7 +295,7 @@ const refresh = () => {
                       <a v-if="docs[i].Links?.PurchaseInvoice" :href="docs[i].Links.PurchaseInvoice" target="_blank" rel="noopener noreferrer" @click.stop>{{ docs[i].DocName }}</a>
                       <span v-else>{{ docs[i].DocName || '-' }}</span>
                     </td>
-                    <template v-if="allData">
+                    <template v-if="full">
                       <td>
                         <a v-if="docs[i].Links?.PurchaseOrder" :href="docs[i].Links.PurchaseOrder" target="_blank" rel="noopener noreferrer" @click.stop>{{ docs[i].PurchaseEntry?.docName }}</a>
                         <span v-else>{{ docs[i].PurchaseEntry?.docName || '-' }}</span>
@@ -334,8 +340,8 @@ const refresh = () => {
         <div class="fs-5 fw-bold">Total a pagar: {{ cop(selectedTotal) }}</div>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <CButton v-if="canConciliate" color="primary" variant="outline" @click="openConciliation">Realizar cruce contable</CButton>
-        <CButton v-if="canPay" color="success" @click="paymentOpen = true">Realizar recibo de pago</CButton>
+        <CButton v-if="canConciliate" color="primary" variant="outline" :disabled="!!savedAt" @click="openConciliation">Realizar cruce contable</CButton>
+        <CButton v-if="canPay" color="success" :disabled="!!savedAt" @click="paymentOpen = true">Realizar recibo de pago</CButton>
       </div>
     </div>
 
