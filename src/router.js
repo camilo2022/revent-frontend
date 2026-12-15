@@ -25,6 +25,7 @@ const resources = {
     categories: ['Category', 'Categorías', 'categorization.categories.all'],
     suppliers: ['Supplier', 'Proveedores', 'suppliers.all'], stores: ['Store', 'Tiendas', 'stores.all'],
     sales_compliance: ['SalesCompliance', 'Cumplimiento de ventas', 'sales_compliance.all'],
+    sales_comparison: ['SalesComparison', 'Comparativo de ventas', 'sales_comparison.all'],
     reports: ['Report', 'Reportes', 'reports.all'],
   },
   Requisition: {

@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   cilSpeedometer, cilColorPalette, cilResizeBoth, cilTag, cilLayers, cilBasket, cilDescription, cilIndustry, cilCircle, cilSettings,
   cilBuilding, cilApplications, cilPeople, cilUser, cilLockLocked, cilShieldAlt, cilList, cilHistory, cilStorage, cilBriefcase,
-  cilMedicalCross, cilHome, cilFile, cilLocationPin, cilSitemap, cilCart, cilOptions, cilChartPie, cilSync, cilNotes, cilListRich, cilBell, cilChartLine,
+  cilMedicalCross, cilHome, cilFile, cilLocationPin, cilSitemap, cilCart, cilOptions, cilChartPie, cilSync, cilNotes, cilListRich, cilBell, cilChartLine, cilBarChart,
 } from '@coreui/icons'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -24,7 +24,7 @@ const icons = {
   '/genders': cilPeople, '/blood_types': cilMedicalCross, '/risk_managers': cilShieldAlt, '/health_entities': cilMedicalCross,
   '/compensation_funds': cilHome, '/pension_funds': cilStorage, '/file_types': cilFile, '/person_types': cilList, '/document_types': cilList,
   '/reports': cilChartPie, '/locations': cilLocationPin, '/users': cilUser, '/roles': cilShieldAlt, '/permissions': cilLockLocked, '/modules': cilApplications,
-  '/requisitions': cilNotes, '/request_types': cilListRich, '/notification_types': cilBell, '/sales_compliance': cilChartLine,
+  '/requisitions': cilNotes, '/request_types': cilListRich, '/notification_types': cilBell, '/sales_compliance': cilChartLine, '/sales_comparison': cilBarChart,
   // Integraciones: el icono sale de config/integrationScreens.js
   ...Object.fromEntries(Object.entries(integrationScreens).filter(([, screen]) => screen[3]).map(([slug, screen]) => [`/integration/${slug}`, screen[3]])),
 }
@@ -48,7 +48,7 @@ const fallback = [
     item('Colores', '/colors', 'colors.all'), item('Tallas', '/sizes', 'sizes.all'), item('Marcas', '/trademarks', 'trademarks.all'),
     item('Categorías', '/categories', 'categorization.categories.all'),
   ] },
-  { name: 'Comercial', items: [item('Proveedores', '/suppliers', 'suppliers.all'), item('Tiendas', '/stores', 'stores.all'), item('Cumplimiento de ventas', '/sales_compliance', 'sales_compliance.all'), item('Solicitudes', '/requisitions', 'requisitions.all')] },
+  { name: 'Comercial', items: [item('Proveedores', '/suppliers', 'suppliers.all'), item('Tiendas', '/stores', 'stores.all'), item('Cumplimiento de ventas', '/sales_compliance', 'sales_compliance.all'), item('Comparativo de ventas', '/sales_comparison', 'sales_comparison.all'), item('Solicitudes', '/requisitions', 'requisitions.all')] },
   { name: 'Reportes', items: [item('Reportes', '/reports', 'reports.all')] },
   { name: 'Administración', items: [
     item('Personas', '/people', 'people.all'), item('Empleados', '/employees', 'employees.all'),

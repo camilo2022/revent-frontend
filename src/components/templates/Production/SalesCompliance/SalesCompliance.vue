@@ -55,6 +55,19 @@ const filterText = computed(() => {
   return !names.length ? 'Todas las tiendas' : names.length === 1 ? names[0] : `${names.length} tiendas`
 })
 
+// Orden de las tiendas: el fijo del reporte diario o del mayor al menor porcentaje; se recuerda en este navegador
+const ORDER = 'sales-compliance-order'
+const order = ref(localStorage.getItem(ORDER) || 'fixed')
+const setOrder = (value) => {
+  order.value = value
+  localStorage.setItem(ORDER, value)
+}
+// Por porcentaje: primero las que tienen presupuesto y venta, luego las sin presupuesto y de últimas las que no han vendido
+const group = (store) => (!store.invoices && !store.total ? 2 : store.budget === null ? 1 : 0)
+const stores = computed(() => (order.value === 'percent'
+  ? [...data.value.stores].sort((a, b) => group(a) - group(b) || (b.percent ?? 0) - (a.percent ?? 0) || (b.total || 0) - (a.total || 0))
+  : data.value.stores))
+
 // Cada tienda puede ver el detalle de su propio presupuesto del mes
 const ownStores = computed(() => (auth.can('stores.budgets.all') ? (auth.user?.stores ?? []).filter((s) => s.siigo_warehouse_id) : []))
 const budgetStore = ref(null)
@@ -90,6 +103,10 @@ const budgetStore = ref(null)
             <CButton color="secondary" variant="outline" size="sm" class="w-100" :disabled="!ctrl.stores.length" @click="ctrl.stores = []">Ver todas</CButton>
           </div></CDropdownMenu>
         </CDropdown>
+        <CButtonGroup role="group" aria-label="Orden de las tiendas">
+          <CButton color="secondary" :variant="order === 'fixed' ? undefined : 'outline'" @click="setOrder('fixed')">Orden fijo</CButton>
+          <CButton color="secondary" :variant="order === 'percent' ? undefined : 'outline'" @click="setOrder('percent')">Mayor %</CButton>
+        </CButtonGroup>
         <CInputGroup class="sc-day">
           <CButton color="secondary" variant="outline" title="Día anterior" aria-label="Día anterior" @click="ctrl.move(-1)"><CIcon :icon="cilChevronLeft" /></CButton>
           <CFormInput v-model="ctrl.date" type="date" :max="ctrl.today" aria-label="Día" />
@@ -192,7 +209,7 @@ const budgetStore = ref(null)
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(store, index) in [...data.stores, { ...total, id: 'total', isTotal: true }]" :key="store.id" :class="{ 'sc-idle': !store.isTotal && !store.invoices && !store.total, 'sc-total': store.isTotal }">
+                <tr v-for="(store, index) in [...stores, { ...total, id: 'total', isTotal: true }]" :key="store.id" :class="{ 'sc-idle': !store.isTotal && !store.invoices && !store.total, 'sc-total': store.isTotal }">
                   <td class="text-start text-body-secondary">{{ store.isTotal ? '' : index + 1 }}</td>
                   <td class="sc-name">{{ store.name }}</td>
                   <td
